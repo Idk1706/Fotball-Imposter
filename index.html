@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fotball Imposter</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a1628;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 420px;
+      min-height: 500px;
+      background: #0d1e38;
+      border-radius: 20px;
+      border: 1px solid #1e4d8c;
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #app::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 200px;
+      background: radial-gradient(ellipse at 50% -20%, #1a3a5c 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .screen { width: 100%; text-align: center; position: relative; z-index: 1; }
+    .screen.hidden { display: none !important; }
+
+    .fade-in { animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    .badge {
+      display: inline-block;
+      background: #112a50;
+      color: #5fa0e0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    h1 {
+      font-size: 30px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.4rem;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #6a90b8;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    .field-icon {
+      font-size: 52px;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    /* Form elements */
+    label {
+      display: block;
+      font-size: 13px;
+      color: #6a90b8;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: #0a1628;
+      border: 1.5px solid #1e4d8c;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 14px 16px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 1.5rem;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus { border-color: #3a8ae0; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      display: block;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #1e7fdf;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #2a8fef; }
+
+    .btn-secondary {
+      background: #0a1628;
+      color: #5fa0e0;
+      border: 1.5px solid #1e4d8c;
+      margin-top: 12px;
+    }
+    .btn-secondary:hover { background: #112040; }
+
+    /* Progress bar */
+    .progress-wrap {
+      width: 100%;
+      height: 4px;
+      background: #112040;
+      border-radius: 2px;
+      margin-bottom: 1.8rem;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #1e7fdf;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* Pass screen */
+    .pass-icon {
+      font-size: 52px;
+      display: block;
+      margin: 1.2rem 0;
+    }
+
+    .tap-hint {
+      font-size: 12px;
+      color: #2a4a6a;
+      margin-top: 1.2rem;
+    }
+
+    /* Role card */
+    .role-card {
+      border-radius: 16px;
+      padding: 1.8rem 1.5rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    .role-card.innocent {
+      background: #071a0f;
+      border: 1.5px solid #1a6e3a;
+    }
+
+    .role-card.imposter {
+      background: #1a0707;
+      border: 1.5px solid #8c1e1e;
+    }
+
+    .role-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6a90b8;
+      margin-bottom: 10px;
+    }
+
+    .role-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .role-title.innocent-color { color: #4ecb80; }
+    .role-title.imposter-color { color: #f07070; }
+
+    .role-word {
+      font-size: 34px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0.6rem 0 0.3rem;
+    }
+
+    .role-note {
+      font-size: 13px;
+      color: #5a8a5a;
+      margin-top: 6px;
+    }
+
+    .hint-tag {
+      display: inline-block;
+      background: #3a1010;
+      color: #f07070;
+      border-radius: 12px;
+      padding: 5px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .role-desc {
+      font-size: 13px;
+      color: #6a90b8;
+      margin-top: 0.5rem;
+    }
+
+    /* Done screen */
+    .done-icon {
+      font-size: 60px;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: #1e4d8c;
+      border-radius: 1px;
+      margin: 1.2rem auto;
+    }
+
+    .player-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 0.8rem 0 1.5rem;
+    }
+
+    .player-pill {
+      background: #0a1628;
+      border: 1px solid #1e4d8c;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 13px;
+      color: #5fa0e0;
+    }
+
+    /* Error message */
+    .error-msg {
+      color: #f07070;
+      font-size: 13px;
+      margin-top: -1rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SETUP SCREEN -->
+  <div id="screen-setup" class="screen fade-in">
+    <span class="field-icon">⚽</span>
+    <span class="badge">Fotball Imposter</span>
+    <h1>Hvem er impostoren?</h1>
+    <p class="subtitle">Finn den hemmelige impostoren blant spillerne dine</p>
+    <label for="player-count">Antall spillere (3–20)</label>
+    <input type="number" id="player-count" min="3" max="20" value="5" />
+    <p class="error-msg" id="error-msg">Velg mellom 3 og 20 spillere.</p>
+    <button class="btn btn-primary" onclick="startGame()">Start spill</button>
+  </div>
+
+  <!-- PASS SCREEN -->
+  <div id="screen-pass" class="screen hidden">
+    <span class="badge">Pass telefonen</span>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+    <h2 id="pass-player-name"></h2>
+    <p class="subtitle" id="pass-subtitle"></p>
+    <span class="pass-icon">📱</span>
+    <button class="btn btn-primary" onclick="revealRole()">Vis min rolle</button>
+    <p class="tap-hint">Hold skjermen unna de andre!</p>
+  </div>
+
+  <!-- ROLE SCREEN -->
+  <div id="screen-role" class="screen hidden">
+    <div id="role-content"></div>
+    <button class="btn btn-primary" id="btn-next" onclick="nextPlayer()">Skjul og send videre</button>
+  </div>
+
+  <!-- DONE SCREEN -->
+  <div id="screen-done" class="screen hidden">
+    <span class="done-icon">🏆</span>
+    <span class="badge">Klar til kamp!</span>
+    <h2>Alle har fått rollene sine!</h2>
+    <p class="subtitle">Spillet kan begynne. Diskuter og finn ut hvem imposteren er!</p>
+    <div class="divider"></div>
+    <p style="font-size: 13px; color: #6a90b8; margin-bottom: 0.5rem;">Spillere i denne runden:</p>
+    <div class="player-list" id="done-players"></div>
+    <button class="btn btn-primary" onclick="showSetup()">⟳ Ny runde</button>
+  </div>
+
+</div>
+
+<script>
+  const WORDS = [
+    { word: "Messi",           hint: "fotballspiller" },
+    { word: "Ronaldo",         hint: "fotballspiller" },
+    { word: "Haaland",         hint: "fotballspiller" },
+    { word: "Mbappe",          hint: "fotballspiller" },
+    { word: "Neymar",          hint: "fotballspiller" },
+    { word: "Offside",         hint: "regel" },
+    { word: "Straffe",         hint: "regel" },
+    { word: "Corner",          hint: "regel" },
+    { word: "Rødt kort",       hint: "regel" },
+    { word: "Frispark",        hint: "regel" },
+    { word: "VAR",             hint: "teknologi" },
+    { word: "Champions League",hint: "turnering" },
+    { word: "VM",              hint: "turnering" },
+    { word: "EM",              hint: "turnering" },
+    { word: "Premier League",  hint: "liga" },
+    { word: "La Liga",         hint: "liga" },
+    { word: "Bundesliga",      hint: "liga" },
+    { word: "Keeper",          hint: "posisjon" },
+    { word: "Midtbane",        hint: "posisjon" },
+    { word: "Hat trick",       hint: "prestasjon" },
+    { word: "El Clasico",      hint: "kamp" },
+    { word: "Overhead kick",   hint: "teknikk" },
+    { word: "Backtackling",    hint: "teknikk" },
+    { word: "Camp Nou",        hint: "stadion" },
+    { word: "Old Trafford",    hint: "stadion" },
+  ];
+
+  let players = [];
+  let imposterIndex = -1;
+  let selectedWord = null;
+  let currentPlayerIndex = 0;
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function startGame() {
+    const input = document.getElementById('player-count');
+    const n = parseInt(input.value);
+    const errEl = document.getElementById('error-msg');
+    if (isNaN(n) || n < 3 || n > 20) {
+      errEl.classList.add('show');
+      return;
+    }
+    errEl.classList.remove('show');
+    players = Array.from({ length: n }, (_, i) => `Spiller ${i + 1}`);
+    imposterIndex = Math.floor(Math.random() * n);
+    selectedWord = pick(WORDS);
+    currentPlayerIndex = 0;
+    showPassScreen();
+  }
+
+  function showPassScreen() {
+    showScreen('screen-pass');
+    const name = players[currentPlayerIndex];
+    document.getElementById('pass-player-name').textContent = name;
+    document.getElementById('pass-subtitle').textContent = `Gi telefonen til ${name}`;
+    const pct = (currentPlayerIndex / players.length) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    animateScreen('screen-pass');
+  }
+
+  function revealRole() {
+    showScreen('screen-role');
+    const isImposter = currentPlayerIndex === imposterIndex;
+    const content = document.getElementById('role-content');
+    const btnNext = document.getElementById('btn-next');
+
+    if (isImposter) {
+      content.innerHTML = `
+        <div class="role-card imposter">
+          <p class="role-label">Din rolle</p>
+          <p class="role-title imposter-color">🕵️ DU ER IMPOSTOREN</p>
+          <p style="font-size:13px;color:#9a7a7a;margin:0.4rem 0 0.8rem;line-height:1.5">
+            De andre kjenner et hemmelig ord. Du vet ikke hva det er — prøv å gjette deg frem!
+          </p>
+          <p style="font-size:13px;color:#9a7a7a;margin-bottom:6px">Kategorien for ordet er:</p>
+          <span class="hint-tag">${selectedWord.hint}</span>
+        </div>
+        <p class="role-desc">Vær overbevisende. Ikke avsløre deg selv!</p>
+      `;
+    } else {
+      content.innerHTML = `
+        <div class="role-card innocent">
+          <p class="role-label">Din rolle</p>
+          <p class="role-title innocent-color">✅ DU ER USKYLDIG</p>
+          <p style="font-size:13px;color:#4a8a5a;margin-bottom:4px">Det hemmelige ordet er:</p>
+          <p class="role-word">${selectedWord.word}</p>
+          <p class="role-note">Ikke si ordet direkte!</p>
+        </div>
+        <p class="role-desc">Finn imposteren uten å avsløre ordet.</p>
+      `;
+    }
+
+    const isLast = currentPlayerIndex === players.length - 1;
+    btnNext.textContent = isLast ? '🚀 Ferdig — start diskusjon' : 'Skjul og send videre →';
+    animateScreen('screen-role');
+  }
+
+  function nextPlayer() {
+    currentPlayerIndex++;
+    if (currentPlayerIndex >= players.length) {
+      showDone();
+    } else {
+      showPassScreen();
+    }
+  }
+
+  function showDone() {
+    showScreen('screen-done');
+    const list = document.getElementById('done-players');
+    list.innerHTML = players
+      .map(p => `<span class="player-pill">${p}</span>`)
+      .join('');
+    animateScreen('screen-done');
+  }
+
+  function showSetup() {
+    showScreen('screen-setup');
+    animateScreen('screen-setup');
+  }
+
+  function showScreen(id) {
+    ['screen-setup', 'screen-pass', 'screen-role', 'screen-done'].forEach(s => {
+      document.getElementById(s).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function animateScreen(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+  }
+
+  // Allow Enter key on input
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('player-count').addEventListener('keydown', e => {
+      if (e.key === 'Enter') startGame();
+    });
+  });
+</script>
+</body>
+</html>
